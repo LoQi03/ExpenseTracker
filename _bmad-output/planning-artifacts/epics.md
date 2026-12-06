@@ -274,7 +274,7 @@ So that a kimutatás tudja, kinek mennyi jut.
 
 **Given** egy tétel
 **When** megjelenik
-**Then** a háztartás tagjai kis monogramos ikonként látszanak (pl. NM, HD), tagonként saját színnel; alapból én vagyok kijelölve
+**Then** a háztartás tagjai kis monogramos ikonként látszanak (pl. NM, HD), tagonként saját színnel; alapból a háztartás összes aktív tagja ki van jelölve (módosítva 2026-12-06)
 
 **Given** több monogramot kijelölök
 **When** elmentem
@@ -394,7 +394,7 @@ So that ne kelljen begépelnem.
 
 **Given** a beolvasás kész
 **When** megjelennek a tételek
-**Then** szerkeszthető sorokként az űrlapba kerülnek, alapból az én monogramommal; semmi nem mentődik, amíg a „Mentés” gombot meg nem nyomom (INV-5)
+**Then** szerkeszthető sorokként az űrlapba kerülnek, alapból a háztartás összes aktív tagjával; semmi nem mentődik, amíg a „Mentés” gombot meg nem nyomom (INV-5)
 
 **Given** a tételek összege eltér a blokk végösszegétől
 **When** az eltérés megjelenik

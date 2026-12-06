@@ -374,6 +374,12 @@ export class ExpenseFormPage implements OnInit {
     return `${item.purchasedBy.length} fő, fejenként ${max === min ? fmt.format(max) : `${fmt.format(max)} / ${fmt.format(min)}`} Ft`;
   }
 
+  /** Új (kézi vagy beolvasott) tételnél alapból a háztartás összes aktív tagja vette (Máté kérése, 2026-12-06). */
+  private defaultBuyers(): string[] {
+    const all = this.activeMembers().map((m) => m.userId);
+    return all.length ? all : this.me ? [this.me] : [];
+  }
+
   protected addItem(seed: ItemSeed = {}): void {
     this.form.controls.items.push(this.itemGroup(seed));
   }
@@ -468,7 +474,7 @@ export class ExpenseFormPage implements OnInit {
       name: [seed.name ?? '', [Validators.required, Validators.maxLength(120)]],
       quantity: [String(seed.quantity ?? 1).replace('.', ','), positiveQuantity],
       price: [seed.totalHuf == null ? '' : String(seed.totalHuf), [Validators.required, Validators.pattern(PRICE)]],
-      purchasedBy: this.fb.control<string[]>(seed.purchasedBy ?? (this.me ? [this.me] : []), atLeastOneMember),
+      purchasedBy: this.fb.control<string[]>(seed.purchasedBy ?? this.defaultBuyers(), atLeastOneMember),
     });
   }
 
