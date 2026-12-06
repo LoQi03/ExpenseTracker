@@ -9,7 +9,8 @@ const PALETTE = [
   'bg-violet-600 text-white',
   'bg-lime-500 text-lime-950',
   'bg-orange-500 text-white',
-  'bg-teal-700 text-white',
+  // Nem teal: a fejléc háttere teal, azon eltűnne a monogram.
+  'bg-fuchsia-600 text-white',
 ];
 
 export function avatarColor(key: string): string {

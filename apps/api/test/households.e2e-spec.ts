@@ -51,4 +51,24 @@ describe('Háztartások (e2e)', () => {
     await http().delete(`/api/v1/households/${h.body.id}`).set(as(mate)).expect(204);
     await http().get(`/api/v1/households/${h.body.id}`).set(as(mate)).expect(404);
   });
+
+  it('removes members, lets them leave, and keeps their name snapshot (Story 2.4)', async () => {
+    const h = await http().post('/api/v1/households').set(as(mate)).send({ name: 'Tagok' }).expect(201);
+    const inv = await http().post(`/api/v1/households/${h.body.id}/invites`).set(as(mate)).expect(201);
+    const token = (inv.body.url as string).split('/meghivo/')[1];
+    await http().post(`/api/v1/invites/${token}/accept`).set(as(dora)).expect(200);
+    await http().post(`/api/v1/invites/${token}/accept`).set(as(idegen)).expect(200);
+
+    // Tag nem távolíthat el mást.
+    await http().delete(`/api/v1/households/${h.body.id}/members/${idegen.id}`).set(as(dora)).expect(403);
+    const removed = await http().delete(`/api/v1/households/${h.body.id}/members/${idegen.id}`).set(as(mate)).expect(200);
+    expect(removed.body.members).toContainEqual(expect.objectContaining({ userId: idegen.id, name: 'Idegen Iván', active: false }));
+    await http().get(`/api/v1/households/${h.body.id}`).set(as(idegen)).expect(403);
+
+    // Tulajdon átadása után az eredeti tulajdonos is kiléphet.
+    await http().patch(`/api/v1/households/${h.body.id}/members/${dora.id}`).set(as(mate)).send({ role: 'owner' }).expect(200);
+    await http().delete(`/api/v1/households/${h.body.id}/members/${mate.id}`).set(as(mate)).expect(200);
+    const mine = await http().get('/api/v1/me/households').set(as(mate)).expect(200);
+    expect(mine.body.map((x: { id: string }) => x.id)).not.toContain(h.body.id);
+  });
 });

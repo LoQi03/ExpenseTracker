@@ -75,7 +75,7 @@ flowchart LR
   api -.-> SH
 ```
 
-Fordított függőségi irány tilos. A `reports` csak olvas, a `receipt-scan` nem ír adatbázist.
+Fordított függőségi irány tilos. A `reports` csak olvas; a `receipt-scan` csak a saját használati számlálóját írja (AD-7 korlátok), kiadást nem.
 
 ## AI and probabilistic boundaries
 
@@ -101,7 +101,7 @@ Fordított függőségi irány tilos. A `reports` csak olvas, a `receipt-scan` n
 - **Binds:** E02, E03, E05, E06, INV-1
 - **Prevents:** hogy egy végpont elfelejtse ellenőrizni a tagságot.
 - **Rule:** Minden háztartási végpont `/api/v1/households/:householdId/...` alatt van. Egy `HouseholdMemberGuard` betölti a háztartást, és `403`-at ad, ha a felhasználó nem tag; a service minden lekérdezése `householdId` szűrővel fut. Tulajdonosi művelet (meghívó, tag eltávolítása, háztartás törlése) `@HouseholdRole('owner')`.
-- **Több háztartás:** egy felhasználó több háztartás tagja lehet. A `GET /api/v1/me/households` adja a „Háztartásaim” listát. Az aktív háztartás nem szerverállapot: a frontend route-jában él (`/haztartasok/:id/kiadasok`), az utoljára választottat a kliens `localStorage`-ben jegyzi meg, és induláskor oda irányít. Egy háztartásos felhasználónál a választó nem jelenik meg.
+- **Több háztartás:** egy felhasználó több háztartás tagja lehet. A `GET /api/v1/me/households` adja a „Háztartásaim” listát. Az aktív háztartás nem szerverállapot: a frontend `HouseholdContext` szolgáltatásában él (a `/kiadasok` oldal ezt használja, a fejléc választójával váltható), az utoljára választottat a kliens `localStorage`-ben jegyzi meg. (Módosítva 2026-12-06: route helyett szolgáltatás, mert így a dock linkjei egyszerűek maradnak.) Egy háztartásos felhasználónál a választó nem jelenik meg.
 
 ### AD-4 — Személyes adat csak a tulajdonosé
 - **Binds:** E04, E06, INV-2

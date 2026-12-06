@@ -8,9 +8,15 @@ const titles: Record<number, string> = {
   403: 'Nincs jogosultság',
   404: 'Nem található',
   409: 'Ütközés',
+  410: 'Már nem érvényes',
   413: 'Túl nagy fájl',
+  415: 'Nem támogatott fájltípus',
   423: 'A fiók zárolva',
+  429: 'Túl sok kérés',
   500: 'Váratlan hiba',
+  502: 'A külső szolgáltatás hibát adott',
+  503: 'A szolgáltatás nem érhető el',
+  504: 'A külső szolgáltatás nem válaszolt időben',
 };
 
 /** AD-9: minden hiba application/problem+json formában megy ki. */

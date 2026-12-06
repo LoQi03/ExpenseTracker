@@ -13,7 +13,7 @@ import { HouseholdContext } from '../household/household-context';
       <button
         type="button"
         tabindex="0"
-        class="btn btn-ghost h-auto min-h-11 max-w-[60vw] justify-start gap-1 px-2 text-left normal-case"
+        class="btn btn-ghost h-auto min-h-11 text-inherit max-w-[60vw] justify-start gap-1 px-2 text-left normal-case"
         aria-label="Háztartás választása"
       >
         <app-icon name="home" [size]="18" />
