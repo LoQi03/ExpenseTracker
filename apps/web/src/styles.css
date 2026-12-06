@@ -133,6 +133,21 @@ input:autofill {
   padding-bottom: calc(env(safe-area-inset-bottom) * 0.5);
 }
 
+/*
+ * iOS telepített web app hibája: ha az első megnyitott oldal rövidebb a képernyőnél (pl. üres Kiadások),
+ * a rögzített alsó menüt rossz helyre (túl magasra) teszi, amíg nem görget az ember. Ha a tartalom
+ * kitölti a képernyőt (pl. Profil), jó. Ezért az oldal mindig 1 px-szel magasabb a legnagyobb
+ * nézetmagasságnál (lvh: nem változik a böngészősávokkal), így iOS már az első elrendezésnél jól számol.
+ */
+.app-page {
+  min-height: 100dvh;
+}
+@media (max-width: 1023.98px) {
+  .app-page {
+    min-height: calc(100lvh + 1px);
+  }
+}
+
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }

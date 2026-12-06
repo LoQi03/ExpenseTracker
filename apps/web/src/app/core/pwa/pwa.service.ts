@@ -52,6 +52,20 @@ export class PwaService {
       window.removeEventListener('appinstalled', onInstalled);
     });
 
+    // iOS telepített app: az első elrendezésnél a rögzített alsó menü rossz helyre kerülhet, amíg nem
+    // görget az ember (lásd .app-page a styles.css-ben). Egy láthatatlan 1 px-es görgetés újraszámoltatja.
+    if (this.isIos && this.isStandalone()) {
+      const nudge = () =>
+        setTimeout(() => {
+          if (window.scrollY === 0) {
+            window.scrollTo(0, 1);
+            requestAnimationFrame(() => window.scrollTo(0, 0));
+          }
+        }, 300);
+      window.addEventListener('load', nudge, { once: true });
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && nudge());
+    }
+
     if (this.swUpdate.isEnabled) {
       this.swUpdate.versionUpdates
         .pipe(

@@ -21,7 +21,7 @@ import { NAV_ITEMS } from './nav-items';
   template: `
     <div class="drawer lg:drawer-open min-h-dvh">
       <input id="nav-drawer" type="checkbox" class="drawer-toggle" aria-hidden="true" tabindex="-1" />
-      <div class="drawer-content flex min-h-dvh flex-col bg-base-200">
+      <div class="drawer-content app-page flex flex-col bg-base-200">
         <!--
           iPhone PWA: a fejléc a státuszsáv alá is benyúlik (viewport-fit=cover), egyszínű, és fixed:
           az iOS a rögzített felső elem színéből színezi a státuszsávot; a sticky + átlátszó sáv homályos átmenetet adott.
