@@ -22,7 +22,13 @@ import { NAV_ITEMS } from './nav-items';
     <div class="drawer lg:drawer-open min-h-dvh">
       <input id="nav-drawer" type="checkbox" class="drawer-toggle" aria-hidden="true" tabindex="-1" />
       <div class="drawer-content flex min-h-dvh flex-col bg-base-200">
-        <header class="navbar pt-safe sticky top-0 z-20 min-h-14 bg-[#0f766e] px-3 text-white shadow-sm lg:hidden">
+        <!--
+          iPhone PWA: a fejléc a státuszsáv alá is benyúlik (viewport-fit=cover), egyszínű, és fixed:
+          az iOS a rögzített felső elem színéből színezi a státuszsávot; a sticky + átlátszó sáv homályos átmenetet adott.
+        -->
+        <header
+          class="navbar pt-safe fixed inset-x-0 top-0 z-30 h-[var(--header-h)] min-h-0 bg-[#0f766e] px-3 pb-0 text-white lg:hidden"
+        >
           <!-- Belépve a logó nem kell; aloldalon visszagomb, a fő menüpontokon semmi. -->
           @if (isSubPage()) {
             <button type="button" class="btn btn-ghost btn-square text-inherit hover:border-transparent hover:bg-black/10 hover:shadow-none active:bg-black/15" aria-label="Vissza" (click)="back()">
@@ -43,6 +49,8 @@ import { NAV_ITEMS } from './nav-items';
             </a>
           }
         </header>
+        <!-- A fixed fejléc helye a tartalom tetején. -->
+        <div aria-hidden="true" class="h-[var(--header-h)] shrink-0 lg:hidden"></div>
 
         @if (!pwa.online()) {
           <div role="status" class="alert alert-warning rounded-none py-2 text-sm">

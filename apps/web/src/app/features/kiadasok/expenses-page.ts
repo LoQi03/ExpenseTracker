@@ -88,7 +88,7 @@ interface Involved {
       <a
         routerLink="/kiadasok/uj"
         class="btn btn-primary btn-lg fixed right-4 z-30 rounded-full shadow-lg lg:hidden"
-        style="bottom: calc(5rem + env(safe-area-inset-bottom))"
+        style="bottom: calc(var(--dock-h) + 1rem)"
       >
         <app-icon name="plus" /> Új kiadás
       </a>

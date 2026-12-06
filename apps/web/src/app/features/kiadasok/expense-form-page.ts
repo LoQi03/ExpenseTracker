@@ -222,7 +222,7 @@ const fmt = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 });
 
         <!-- Mentés a hüvelykujj zónában, a dock fölött ragad. -->
         <div
-          class="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 -mb-12 flex items-center gap-3 border-t border-base-300 bg-base-100/95 px-4 py-3 backdrop-blur lg:bottom-4 lg:mx-0 lg:rounded-box lg:border"
+          class="sticky bottom-[var(--dock-h)] z-10 -mx-4 -mb-12 flex items-center gap-3 border-t border-base-300 bg-base-100/95 px-4 py-3 backdrop-blur lg:bottom-4 lg:mx-0 lg:rounded-box lg:border"
         >
           <div class="flex-1">
             <div class="text-xs opacity-70">Összesen</div>

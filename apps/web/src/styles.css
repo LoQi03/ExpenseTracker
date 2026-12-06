@@ -77,6 +77,10 @@
   --noise: 0;
 }
 
+html {
+  /* A státuszsáv alatti / túlgörgetéskor látszó háttér egyezzen a fejléccel (iPhone PWA). */
+  background-color: #0f766e;
+}
 html,
 body {
   min-height: 100dvh;
@@ -113,6 +117,20 @@ input:autofill {
   -webkit-box-shadow: 0 0 0 1000px var(--color-base-100) inset;
   box-shadow: 0 0 0 1000px var(--color-base-100) inset;
   transition: background-color 9999s ease-out 0s;
+}
+
+/*
+ * iPhone (PWA): az alsó menü a kezdőképernyő-csík fölött. A teljes alsó safe-area (34 pt) túl magasra
+ * tolta a menüt, ezért csak a felét hagyjuk szabadon: a csík így sem takarja a feliratokat.
+ * A menü fölé rögzített elemek (Mentés sáv, „+ Új kiadás”, „+ Kiadás / + Bevétel”) ugyanezt a magasságot használják.
+ */
+:root {
+  --dock-h: calc(4rem + env(safe-area-inset-bottom) * 0.5);
+  --header-h: calc(3.5rem + env(safe-area-inset-top));
+}
+.dock {
+  height: var(--dock-h);
+  padding-bottom: calc(env(safe-area-inset-bottom) * 0.5);
 }
 
 .pb-safe {

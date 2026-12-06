@@ -89,7 +89,7 @@ import { monthOrCurrent, PersonalApi } from './personal.api';
 
     <!-- Fő műveletek a hüvelykujj zónájában, a dock fölött; asztalon normál gombok. -->
     <div
-      class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 bg-base-200/90 px-4 py-2 backdrop-blur lg:static lg:mt-6 lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
+      class="fixed inset-x-0 bottom-[var(--dock-h)] z-10 bg-base-200/90 px-4 py-2 backdrop-blur lg:static lg:mt-6 lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
     >
       <div class="mx-auto grid max-w-3xl grid-cols-2 gap-3 lg:flex lg:justify-end">
         <a class="btn btn-error btn-lg lg:btn-md" routerLink="/szemelyes/uj" [queryParams]="{ tipus: 'kiadas', honap: month() }">
