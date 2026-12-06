@@ -25,7 +25,7 @@ import { NAV_ITEMS } from './nav-items';
         <header class="navbar pt-safe sticky top-0 z-20 min-h-14 bg-primary px-3 text-primary-content shadow-sm lg:hidden">
           <!-- Belépve a logó nem kell; aloldalon visszagomb, a fő menüpontokon semmi. -->
           @if (isSubPage()) {
-            <button type="button" class="btn btn-ghost btn-square text-inherit" aria-label="Vissza" (click)="back()">
+            <button type="button" class="btn btn-ghost btn-square text-inherit hover:border-transparent hover:bg-black/10 hover:shadow-none active:bg-black/15" aria-label="Vissza" (click)="back()">
               <app-icon name="arrow-left" />
             </button>
           }
