@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.angular/
+coverage/
+*.tsbuildinfo
+.env
+.DS_Store
+test-results/
+playwright-report/
+
+# Helyi HTTPS tanúsítványok és gépfüggő compose beállítás (titkos kulcsot tartalmaz)
+certs/
+docker-compose.override.yml
