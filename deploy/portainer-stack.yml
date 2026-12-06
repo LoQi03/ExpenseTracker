@@ -1,0 +1,73 @@
+# Portainer stack az éles futtatáshoz: a Drone által a registrybe feltöltött image-ekkel fut (nem buildel).
+# Az IOTSystem stackjének mintájára. Portainer → Stacks → Add stack → Web editor (vagy Repository:
+# deploy/portainer-stack.yml), a változókat az „Environment variables” résznél kell megadni.
+# Kötelező: JWT_SECRET. Ajánlott: PUBLIC_APP_URL (a meghívó linkekhez), DEEPSEEK_API_KEY (blokk beolvasás).
+# Felhasználót nem kell előre létrehozni: a felületen lehet regisztrálni.
+# A portok alapból 8090/8453, hogy ugyanazon a gépen az IOTSystem (8080/8443) mellett is fusson.
+services:
+  mongo:
+    image: mongo:8.0
+    restart: always
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    volumes:
+      - mongo-data:/data/db
+    # Replica set az IOTSystemmel azonos módon (későbbi tranzakciókhoz); az első indításkor inicializáljuk.
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+  api:
+    image: docker-registry:5000/expensetracker-api:${IMAGE_TAG:-latest}
+    restart: always
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/expensetracker?replicaSet=rs0
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      # HTTPS mögött true; csak ha a rendszert sima http-n éred el, akkor false.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      NODE_ENV: production
+      # A meghívó linkek ezzel kezdődnek, pl. https://kiadasok.pelda.hu
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      DEEPSEEK_MONTHLY_SCAN_LIMIT: ${DEEPSEEK_MONTHLY_SCAN_LIMIT:-1000}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/api/v1/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  web:
+    image: docker-registry:5000/expensetracker-web:${IMAGE_TAG:-latest}
+    restart: always
+    ports:
+      - '${HTTP_PORT:-8090}:80'
+      # Saját aláírású tanúsítvány; a PWA telepítéshez és a kamerához HTTPS kell.
+      - '${HTTPS_PORT:-8453}:443'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:80/']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  mongo-data:

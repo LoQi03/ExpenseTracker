@@ -33,7 +33,12 @@ import { NAV_ITEMS } from './nav-items';
             <app-household-switcher />
           </div>
           @if (auth.user(); as user) {
-            <a routerLink="/profil" aria-label="Profil" class="btn btn-ghost btn-circle">
+            <!-- Sima link, nem btn: a btn hover/fókusz háttere vastag sötét gyűrűt rajzolt az avatar köré. -->
+            <a
+              routerLink="/profil"
+              aria-label="Profil"
+              class="flex size-11 items-center justify-center rounded-full transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
               <app-avatar [initials]="user.initials" [colorKey]="user.id" [size]="34" />
             </a>
           }
