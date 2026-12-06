@@ -57,9 +57,14 @@ export class InvitesController {
   }
 }
 
-/** PUBLIC_APP_URL hiányában: a böngésző Origin fejléce, végső esetben a kérés hostja. */
-function requestOrigin(req: Request): string {
+/**
+ * A link alapja: elsősorban a böngésző Origin fejléce (ahonnan a felhasználó épp használja az appot,
+ * pl. a valódi domain), ha az nincs, a PUBLIC_APP_URL (service-ben), végső esetben a kérés hostja.
+ */
+function requestOrigin(req: Request): { origin?: string; host: string } {
   const origin = req.headers.origin;
-  if (typeof origin === 'string' && origin !== 'null') return origin;
-  return `${req.protocol}://${req.get('host') ?? 'localhost'}`;
+  return {
+    origin: typeof origin === 'string' && origin !== 'null' ? origin : undefined,
+    host: `${req.protocol}://${req.get('host') ?? 'localhost'}`,
+  };
 }

@@ -39,7 +39,7 @@ export class InvitesService {
   ) {}
 
   /** Új link; a tokent csak most adjuk vissza, utána nem visszafejthető. */
-  async create(h: HouseholdDocument, userId: string, origin?: string): Promise<InviteDto> {
+  async create(h: HouseholdDocument, userId: string, from: { origin?: string; host?: string } = {}): Promise<InviteDto> {
     const token = randomBytes(32).toString('base64url');
     const invite = await this.invites.create({
       householdId: h._id,
@@ -47,7 +47,8 @@ export class InvitesService {
       expiresAt: new Date(Date.now() + INVITE_TTL_MS),
       createdBy: new Types.ObjectId(userId),
     });
-    const base = (this.env.PUBLIC_APP_URL || origin || '').replace(/\/+$/, '');
+    // A böngésző saját címe nyer: így a link akkor is jó, ha a PUBLIC_APP_URL elavult (pl. localhost).
+    const base = (from.origin || this.env.PUBLIC_APP_URL || from.host || '').replace(/\/+$/, '');
     return toInviteDto(invite, `${base}/meghivo/${token}`);
   }
 

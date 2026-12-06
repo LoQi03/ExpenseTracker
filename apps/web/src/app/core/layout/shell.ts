@@ -22,7 +22,7 @@ import { NAV_ITEMS } from './nav-items';
     <div class="drawer lg:drawer-open min-h-dvh">
       <input id="nav-drawer" type="checkbox" class="drawer-toggle" aria-hidden="true" tabindex="-1" />
       <div class="drawer-content flex min-h-dvh flex-col bg-base-200">
-        <header class="navbar pt-safe sticky top-0 z-20 min-h-14 bg-primary px-3 text-primary-content shadow-sm lg:hidden">
+        <header class="navbar pt-safe sticky top-0 z-20 min-h-14 bg-[#0f766e] px-3 text-white shadow-sm lg:hidden">
           <!-- Belépve a logó nem kell; aloldalon visszagomb, a fő menüpontokon semmi. -->
           @if (isSubPage()) {
             <button type="button" class="btn btn-ghost btn-square text-inherit hover:border-transparent hover:bg-black/10 hover:shadow-none active:bg-black/15" aria-label="Vissza" (click)="back()">
@@ -56,7 +56,7 @@ import { NAV_ITEMS } from './nav-items';
         </main>
 
         <!-- Alsó navigáció telefonon (hüvelykujj zóna). -->
-        <nav class="dock dock-md pb-safe z-20 border-t border-base-300 bg-base-100 lg:hidden" aria-label="Fő menü">
+        <nav class="dock dock-md z-20 border-t border-base-300 bg-base-100 lg:hidden" aria-label="Fő menü">
           @for (item of nav; track item.path) {
             <a [routerLink]="item.path" routerLinkActive="dock-active text-primary" [attr.aria-label]="item.label">
               <app-icon [name]="item.icon" />
