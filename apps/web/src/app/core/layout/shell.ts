@@ -4,6 +4,7 @@ import { Avatar } from '../../shared/ui/avatar';
 import { Icon } from '../../shared/ui/icon';
 import { AuthService } from '../auth/auth.service';
 import { PwaService } from '../pwa/pwa.service';
+import { HouseholdSwitcher } from './household-switcher';
 import { NAV_ITEMS } from './nav-items';
 
 /**
@@ -13,16 +14,18 @@ import { NAV_ITEMS } from './nav-items';
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Avatar],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Avatar, HouseholdSwitcher],
   template: `
     <div class="drawer lg:drawer-open min-h-dvh">
       <input id="nav-drawer" type="checkbox" class="drawer-toggle" aria-hidden="true" tabindex="-1" />
       <div class="drawer-content flex min-h-dvh flex-col bg-base-200">
         <header class="navbar pt-safe sticky top-0 z-20 min-h-14 bg-primary px-3 text-primary-content shadow-sm lg:hidden">
-          <a routerLink="/" class="flex flex-1 items-center gap-2" aria-label="Kezdőlap">
+          <a routerLink="/" class="shrink-0" aria-label="Kezdőlap">
             <img src="brand/logo.svg" alt="" width="32" height="32" class="rounded-lg" />
-            <span class="text-lg font-semibold">ExpenseTracker</span>
           </a>
+          <div class="min-w-0 flex-1">
+            <app-household-switcher />
+          </div>
           @if (auth.user(); as user) {
             <a routerLink="/profil" aria-label="Profil" class="btn btn-ghost btn-circle">
               <app-avatar [initials]="user.initials" [colorKey]="user.id" [size]="34" />
@@ -60,6 +63,9 @@ import { NAV_ITEMS } from './nav-items';
             <img src="brand/logo.svg" alt="" width="40" height="40" class="rounded-xl" />
             <span class="text-lg font-semibold">ExpenseTracker</span>
           </a>
+          <div class="mb-4 rounded-box bg-base-200 p-1">
+            <app-household-switcher />
+          </div>
           <ul class="menu w-full gap-1 p-0 text-base">
             @for (item of nav; track item.path) {
               <li>

@@ -16,6 +16,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/register-page').then((m) => m.RegisterPage),
   },
   {
+    // Story 2.3: bejelentkezés nélkül is megnyitható (mutatja a háztartás nevét, belépésre / regisztrációra visz).
+    path: 'meghivo/:token',
+    title: 'Meghívó – ExpenseTracker',
+    loadComponent: () => import('./features/meghivo/invite-page').then((m) => m.InvitePage),
+  },
+  {
     path: '',
     component: Shell,
     canActivate: [authGuard],
@@ -23,22 +29,49 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'kiadasok' },
       {
+        path: 'haztartasok',
+        title: 'Háztartásaim – ExpenseTracker',
+        loadComponent: () => import('./features/haztartas/households-page').then((m) => m.HouseholdsPage),
+      },
+      {
+        path: 'haztartasok/:id',
+        title: 'Háztartás – ExpenseTracker',
+        loadComponent: () => import('./features/haztartas/household-settings-page').then((m) => m.HouseholdSettingsPage),
+      },
+      {
         path: 'kiadasok',
         title: 'Kiadások – ExpenseTracker',
-        data: { title: 'Háztartási kiadások', epic: 'a háztartások és a közös kiadások (2–3. epic)' },
-        loadComponent: () => import('./features/placeholder/coming-soon-page').then((m) => m.ComingSoonPage),
+        loadComponent: () => import('./features/kiadasok/expenses-page').then((m) => m.ExpensesPage),
+      },
+      {
+        path: 'kiadasok/uj',
+        title: 'Új kiadás – ExpenseTracker',
+        loadComponent: () => import('./features/kiadasok/expense-form-page').then((m) => m.ExpenseFormPage),
+      },
+      {
+        path: 'kiadasok/:id',
+        title: 'Kiadás – ExpenseTracker',
+        loadComponent: () => import('./features/kiadasok/expense-form-page').then((m) => m.ExpenseFormPage),
       },
       {
         path: 'szemelyes',
         title: 'Személyes – ExpenseTracker',
-        data: { title: 'Személyes bevétel és kiadás', epic: 'a személyes bevétel és kiadás (4. epic)' },
-        loadComponent: () => import('./features/placeholder/coming-soon-page').then((m) => m.ComingSoonPage),
+        loadComponent: () => import('./features/szemelyes/personal-page').then((m) => m.PersonalPage),
+      },
+      {
+        path: 'szemelyes/uj',
+        title: 'Új tétel – ExpenseTracker',
+        loadComponent: () => import('./features/szemelyes/transaction-form-page').then((m) => m.TransactionFormPage),
+      },
+      {
+        path: 'szemelyes/:id',
+        title: 'Tétel – ExpenseTracker',
+        loadComponent: () => import('./features/szemelyes/transaction-form-page').then((m) => m.TransactionFormPage),
       },
       {
         path: 'kimutatas',
         title: 'Kimutatás – ExpenseTracker',
-        data: { title: 'Havi kimutatás', epic: 'a havi kimutatás (6. epic)' },
-        loadComponent: () => import('./features/placeholder/coming-soon-page').then((m) => m.ComingSoonPage),
+        loadComponent: () => import('./features/kimutatas/report-page').then((m) => m.ReportPage),
       },
       {
         path: 'profil',

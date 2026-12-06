@@ -29,7 +29,14 @@ export const hashPassword = (password: string) =>
 /** AD-1: a users gyűjteményt kizárólag ez a service írja. */
 @Injectable()
 export class UsersService {
+  /** Feljebb lévő modulok (pl. households) itt iratkoznak fel a névváltozásra, fordított függőség nélkül. */
+  private readonly renameListeners: ((userId: string, name: string) => Promise<void>)[] = [];
+
   constructor(@InjectModel(User.name) private readonly users: Model<User>) {}
+
+  onRename(listener: (userId: string, name: string) => Promise<void>): void {
+    this.renameListeners.push(listener);
+  }
 
   async findById(id: string): Promise<UserDocument | null> {
     if (!Types.ObjectId.isValid(id)) return null;
@@ -57,9 +64,12 @@ export class UsersService {
 
   async updateProfile(id: string, input: UpdateProfileRequest): Promise<UserDocument> {
     const user = await this.getById(id);
+    const renamed = input.name !== undefined && input.name !== user.name;
     if (input.name !== undefined) user.name = input.name;
     if (input.monthlyIncomeHuf !== undefined) user.monthlyIncomeHuf = input.monthlyIncomeHuf;
-    return user.save();
+    const saved = await user.save();
+    if (renamed) for (const listener of this.renameListeners) await listener(id, saved.name);
+    return saved;
   }
 
   /** Minden munkamenetet megszüntet: refresh tokenek törlése, access tokenek érvénytelenítése. */

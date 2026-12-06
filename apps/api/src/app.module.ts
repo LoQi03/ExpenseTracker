@@ -6,6 +6,12 @@ import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthController } from './modules/health/health.controller.js';
+import { HouseholdExpensesModule } from './modules/household-expenses/household-expenses.module.js';
+import { HouseholdsModule } from './modules/households/households.module.js';
+import { InvitesModule } from './modules/invites/invites.module.js';
+import { PersonalTransactionsModule } from './modules/personal-transactions/personal-transactions.module.js';
+import { ReceiptScanModule } from './modules/receipt-scan/receipt-scan.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
 @Module({
@@ -17,6 +23,12 @@ import { UsersModule } from './modules/users/users.module.js';
     }),
     UsersModule,
     AuthModule,
+    HouseholdsModule,
+    InvitesModule,
+    HouseholdExpensesModule,
+    PersonalTransactionsModule,
+    ReceiptScanModule,
+    ReportsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: ProblemFilter }],
