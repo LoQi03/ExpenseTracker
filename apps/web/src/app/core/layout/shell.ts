@@ -1,5 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Location } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { Avatar } from '../../shared/ui/avatar';
 import { Icon } from '../../shared/ui/icon';
 import { AuthService } from '../auth/auth.service';
@@ -20,9 +23,12 @@ import { NAV_ITEMS } from './nav-items';
       <input id="nav-drawer" type="checkbox" class="drawer-toggle" aria-hidden="true" tabindex="-1" />
       <div class="drawer-content flex min-h-dvh flex-col bg-base-200">
         <header class="navbar pt-safe sticky top-0 z-20 min-h-14 bg-primary px-3 text-primary-content shadow-sm lg:hidden">
-          <a routerLink="/" class="shrink-0" aria-label="Kezdőlap">
-            <img src="brand/logo.svg" alt="" width="32" height="32" class="rounded-lg" />
-          </a>
+          <!-- Belépve a logó nem kell; aloldalon visszagomb, a fő menüpontokon semmi. -->
+          @if (isSubPage()) {
+            <button type="button" class="btn btn-ghost btn-square text-inherit" aria-label="Vissza" (click)="back()">
+              <app-icon name="arrow-left" />
+            </button>
+          }
           <div class="min-w-0 flex-1">
             <app-household-switcher />
           </div>
@@ -97,4 +103,36 @@ export class Shell {
   protected readonly auth = inject(AuthService);
   protected readonly pwa = inject(PwaService);
   protected readonly nav = NAV_ITEMS;
+
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /** Fő menüpont (dock) vagy aloldal, pl. /kiadasok/uj, /haztartasok/:id. */
+  protected readonly isSubPage = computed(() => {
+    const path = this.url().split(/[?#]/)[0]!;
+    return !this.nav.some((item) => item.path === path);
+  });
+  /** Ha az appon belül jöttünk ide, vissza; különben (pl. megnyitott link) a szülő oldalra. */
+  private navigations = 0;
+
+  constructor() {
+    this.router.events
+      .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.navigations++);
+  }
+
+  protected back(): void {
+    if (this.navigations > 1) {
+      this.location.back();
+      return;
+    }
+    const path = this.url().split(/[?#]/)[0]!;
+    void this.router.navigateByUrl(path.slice(0, path.lastIndexOf('/')) || '/');
+  }
 }
