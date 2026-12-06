@@ -126,7 +126,9 @@ input:autofill {
  */
 :root {
   --dock-h: calc(4rem + env(safe-area-inset-bottom) * 0.5);
-  --header-h: calc(3.5rem + env(safe-area-inset-top));
+  /* Az iOS a státuszsáv alatt egy kicsit még homályosít: a fejléc tartalma ennyivel lejjebb kerül. */
+  --header-gap: 0.625rem;
+  --header-h: calc(3.5rem + env(safe-area-inset-top) + var(--header-gap));
 }
 .dock {
   height: var(--dock-h);

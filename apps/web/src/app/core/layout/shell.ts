@@ -27,7 +27,7 @@ import { NAV_ITEMS } from './nav-items';
           az iOS a rögzített felső elem színéből színezi a státuszsávot; a sticky + átlátszó sáv homályos átmenetet adott.
         -->
         <header
-          class="navbar pt-safe fixed inset-x-0 top-0 z-30 h-[var(--header-h)] min-h-0 bg-[#0f766e] px-3 pb-0 text-white lg:hidden"
+          class="navbar pt-[calc(env(safe-area-inset-top)+var(--header-gap))] fixed inset-x-0 top-0 z-30 h-[var(--header-h)] min-h-0 bg-[#0f766e] px-3 pb-0 text-white lg:hidden"
         >
           <!-- Belépve a logó nem kell; aloldalon visszagomb, a fő menüpontokon semmi. -->
           @if (isSubPage()) {
