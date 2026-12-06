@@ -100,6 +100,21 @@ textarea {
   font-size: max(16px, 1em);
 }
 
+/*
+ * A böngésző automatikus kitöltése (mentett jelszó, e-mail) saját háttérszínt tesz a mezőre;
+ * a `label.input` keretben ez dobozt rajzolt a dobozban. A mező háttere maradjon a keret színe.
+ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:autofill {
+  -webkit-text-fill-color: var(--color-base-content);
+  caret-color: var(--color-base-content);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-base-100) inset;
+  box-shadow: 0 0 0 1000px var(--color-base-100) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
