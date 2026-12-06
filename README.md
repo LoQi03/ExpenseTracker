@@ -20,7 +20,7 @@ Háztartási és személyes kiadáskövető, telefonra telepíthető webalkalmaz
 docker compose up --build
 ```
 
-Ezután: <http://localhost:8080>, és a felületen lehet regisztrálni. Telefonon a PWA telepítéséhez HTTPS kell: `https://<gép IP-címe>:8443`. Élesben `COOKIE_SECURE=true` és egy hosszú, véletlen `JWT_SECRET` kell.
+Ezután: <http://localhost:8090>, és a felületen lehet regisztrálni. Telefonon a PWA telepítéséhez HTTPS kell: `https://<gép IP-címe>:8453`. Élesben `COOKIE_SECURE=true` és egy hosszú, véletlen `JWT_SECRET` kell.
 
 ## Fejlesztés
 

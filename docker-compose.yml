@@ -1,12 +1,12 @@
-# Helyi futtatás: docker compose up --build  →  http://localhost:8080 (HTTPS: https://localhost:8443)
+# Helyi futtatás: docker compose up --build  →  http://localhost:8090 (HTTPS: https://localhost:8453)
 # Felhasználó: a webes felületen regisztrálható.
 services:
   mongo:
     image: mongo:8.0
     command: ['--replSet', 'rs0', '--bind_ip_all']
     ports:
-      # Ha a gépen már fut egy MongoDB: MONGO_PORT=27018 docker compose up
-      - '${MONGO_PORT:-27017}:27017'
+      # Az IOTSystem (8080/8443/27017) mellett is futhat, ezért eltérő alapportok.
+      - '${MONGO_PORT:-27018}:27017'
     volumes:
       - mongo-data:/data/db
     # AD-2: a tranzakciókhoz replica set kell; az első indításkor inicializáljuk.
@@ -31,7 +31,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me-at-least-32-chars}
       # Élesben (HTTPS mögött) COOKIE_SECURE=true legyen.
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
-      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8090}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       NODE_ENV: production
     depends_on:
@@ -43,9 +43,9 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
     ports:
-      - '8080:80'
-      # PWA telepítéshez és kamerához telefonon: https://<gép IP-címe>:8443 (a tanúsítvány-figyelmeztetést el kell fogadni).
-      - '8443:443'
+      - '${HTTP_PORT:-8090}:80'
+      # PWA telepítéshez és kamerához telefonon: https://<gép IP-címe>:8453 (a tanúsítvány-figyelmeztetést el kell fogadni).
+      - '${HTTPS_PORT:-8453}:443'
     depends_on:
       - api
 
