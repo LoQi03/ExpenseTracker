@@ -1,0 +1,108 @@
+/* AD-10: Tailwind CSS 4 + daisyUI 5, Angular Material nélkül. Mobil-first: az alap stílus a telefoné. */
+@import 'tailwindcss';
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/* Világos téma (alapértelmezett) – a logó smaragd és borostyán színeiből. */
+@plugin "daisyui/theme" {
+  name: 'expense';
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(99% 0.004 165);
+  --color-base-200: oklch(96.5% 0.008 165);
+  --color-base-300: oklch(92% 0.012 165);
+  --color-base-content: oklch(25% 0.02 180);
+  --color-primary: oklch(51% 0.1 181);
+  --color-primary-content: oklch(98% 0.01 180);
+  --color-secondary: oklch(69% 0.15 163);
+  --color-secondary-content: oklch(20% 0.04 165);
+  --color-accent: oklch(83% 0.16 84);
+  --color-accent-content: oklch(32% 0.07 55);
+  --color-neutral: oklch(32% 0.03 190);
+  --color-neutral-content: oklch(96% 0.01 180);
+  --color-info: oklch(66% 0.14 240);
+  --color-info-content: oklch(98% 0.01 240);
+  --color-success: oklch(64% 0.15 150);
+  --color-success-content: oklch(98% 0.02 150);
+  --color-warning: oklch(80% 0.16 75);
+  --color-warning-content: oklch(28% 0.06 60);
+  --color-error: oklch(61% 0.2 25);
+  --color-error-content: oklch(98% 0.01 25);
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.3rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* Sötét téma – a rendszer sötét módját követi. */
+@plugin "daisyui/theme" {
+  name: 'expense-dark';
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: oklch(22% 0.02 190);
+  --color-base-200: oklch(19% 0.018 190);
+  --color-base-300: oklch(16% 0.016 190);
+  --color-base-content: oklch(93% 0.01 180);
+  --color-primary: oklch(70% 0.13 172);
+  --color-primary-content: oklch(18% 0.03 180);
+  --color-secondary: oklch(75% 0.14 163);
+  --color-secondary-content: oklch(18% 0.03 165);
+  --color-accent: oklch(83% 0.16 84);
+  --color-accent-content: oklch(28% 0.06 55);
+  --color-neutral: oklch(30% 0.02 190);
+  --color-neutral-content: oklch(93% 0.01 180);
+  --color-info: oklch(72% 0.12 240);
+  --color-info-content: oklch(18% 0.03 240);
+  --color-success: oklch(72% 0.15 150);
+  --color-success-content: oklch(18% 0.03 150);
+  --color-warning: oklch(82% 0.15 75);
+  --color-warning-content: oklch(25% 0.05 60);
+  --color-error: oklch(68% 0.18 25);
+  --color-error-content: oklch(18% 0.03 25);
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.3rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+html,
+body {
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* INV-7: legalább 44×44 px érintési felület a gombokon és mezőkön. */
+.btn:not(.btn-xs):not(.btn-sm) {
+  min-height: 2.75rem;
+}
+.input,
+.select {
+  min-height: 2.75rem;
+}
+
+/* iOS: 16 px alatti betűméretnél a Safari ránagyít a mezőre fókuszkor. */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}

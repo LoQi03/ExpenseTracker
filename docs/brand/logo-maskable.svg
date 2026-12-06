@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <!-- Maskable: teljes kitöltés, a jel a 80%-os biztonsági körön belül -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(256 262) scale(0.74) translate(-256 -268)">
+    <path d="M128 238 L256 132 L384 238" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M164 214 V384 Q164 404 184 404 H328 Q348 404 348 384 V214" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M212 240 H300 V352 L285.3 342 L270.7 352 L256 342 L241.3 352 L226.7 342 L212 352 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M230 270 H282 M230 296 H268 M230 322 H274" stroke="#0f766e" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="360" cy="372" r="62" fill="#fbbf24" stroke="#0f766e" stroke-width="14"/>
+    <circle cx="360" cy="372" r="44" fill="none" stroke="#f59e0b" stroke-width="5"/>
+    <text x="360" y="390" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="50" fill="#78350f">Ft</text>
+  </g>
+</svg>

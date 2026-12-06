@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      # AD-2: az e2e tesztek tranzakciók miatt replica setet igényelnek.
+      - name: Start MongoDB replica set
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8.0 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            if docker exec mongo mongosh --quiet --eval "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }"; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          # Ha a mongod nem indult el, itt álljon meg a futás, a konténer naplójával.
+          if [ -z "$ready" ]; then
+            docker logs mongo || true
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run build:shared
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:e2e
+        env:
+          MONGODB_TEST_URI: mongodb://localhost:27017/?replicaSet=rs0
+      - run: npm run build -w api
+      - run: npm run build -w web
+      # A fő felhasználói utak böngészőben, először telefon méretben (INV-7).
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui
+        env:
+          MONGODB_TEST_URI: mongodb://localhost:27017/?replicaSet=rs0

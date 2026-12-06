@@ -1,0 +1,94 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Avatar } from '../../shared/ui/avatar';
+import { Icon } from '../../shared/ui/icon';
+import { AuthService } from '../auth/auth.service';
+import { PwaService } from '../pwa/pwa.service';
+import { NAV_ITEMS } from './nav-items';
+
+/**
+ * Story 1.2, AD-10, INV-7: mobil-first keret. Telefonon felső sáv + alsó `dock`,
+ * 1024 px felett bal oldali menü (`drawer` mindig nyitva) ugyanazokkal a pontokkal.
+ */
+@Component({
+  selector: 'app-shell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Avatar],
+  template: `
+    <div class="drawer lg:drawer-open min-h-dvh">
+      <input id="nav-drawer" type="checkbox" class="drawer-toggle" aria-hidden="true" tabindex="-1" />
+      <div class="drawer-content flex min-h-dvh flex-col bg-base-200">
+        <header class="navbar pt-safe sticky top-0 z-20 min-h-14 bg-primary px-3 text-primary-content shadow-sm lg:hidden">
+          <a routerLink="/" class="flex flex-1 items-center gap-2" aria-label="Kezdőlap">
+            <img src="brand/logo.svg" alt="" width="32" height="32" class="rounded-lg" />
+            <span class="text-lg font-semibold">ExpenseTracker</span>
+          </a>
+          @if (auth.user(); as user) {
+            <a routerLink="/profil" aria-label="Profil" class="btn btn-ghost btn-circle">
+              <app-avatar [initials]="user.initials" [colorKey]="user.id" [size]="34" />
+            </a>
+          }
+        </header>
+
+        @if (!pwa.online()) {
+          <div role="status" class="alert alert-warning rounded-none py-2 text-sm">
+            <app-icon name="offline" [size]="18" />
+            <span>Nincs kapcsolat. Az adatok rögzítéséhez internet kell.</span>
+          </div>
+        }
+
+        <main class="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-4 lg:pb-8 lg:pt-8">
+          <router-outlet />
+        </main>
+
+        <!-- Alsó navigáció telefonon (hüvelykujj zóna). -->
+        <nav class="dock dock-md pb-safe z-20 border-t border-base-300 bg-base-100 lg:hidden" aria-label="Fő menü">
+          @for (item of nav; track item.path) {
+            <a [routerLink]="item.path" routerLinkActive="dock-active text-primary" [attr.aria-label]="item.label">
+              <app-icon [name]="item.icon" />
+              <span class="dock-label">{{ item.label }}</span>
+            </a>
+          }
+        </nav>
+      </div>
+
+      <!-- Oldalsó menü asztalon. -->
+      <aside class="drawer-side z-30">
+        <label for="nav-drawer" aria-label="Menü bezárása" class="drawer-overlay"></label>
+        <div class="flex min-h-full w-64 flex-col bg-base-100 p-4">
+          <a routerLink="/" class="mb-6 flex items-center gap-3 px-2">
+            <img src="brand/logo.svg" alt="" width="40" height="40" class="rounded-xl" />
+            <span class="text-lg font-semibold">ExpenseTracker</span>
+          </a>
+          <ul class="menu w-full gap-1 p-0 text-base">
+            @for (item of nav; track item.path) {
+              <li>
+                <a [routerLink]="item.path" routerLinkActive="menu-active">
+                  <app-icon [name]="item.icon" [size]="20" />
+                  {{ item.label }}
+                </a>
+              </li>
+            }
+          </ul>
+          @if (auth.user(); as user) {
+            <div class="mt-auto flex items-center gap-3 rounded-box bg-base-200 p-3">
+              <app-avatar [initials]="user.initials" [colorKey]="user.id" [size]="36" />
+              <div class="min-w-0 flex-1">
+                <div class="truncate font-medium">{{ user.name }}</div>
+                <div class="truncate text-xs opacity-70">{{ user.email }}</div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm btn-square" (click)="auth.logout()" aria-label="Kijelentkezés">
+                <app-icon name="logout" [size]="18" />
+              </button>
+            </div>
+          }
+        </div>
+      </aside>
+    </div>
+  `,
+})
+export class Shell {
+  protected readonly auth = inject(AuthService);
+  protected readonly pwa = inject(PwaService);
+  protected readonly nav = NAV_ITEMS;
+}

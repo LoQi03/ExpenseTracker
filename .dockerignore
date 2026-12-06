@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.angular
+**/coverage
+.git
+_bmad
+_bmad-output
+.claude
+docs

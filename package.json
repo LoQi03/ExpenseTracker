@@ -1,0 +1,24 @@
+{
+  "name": "expensetracker",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build:shared": "npm run build -w @expensetracker/shared",
+    "build": "npm run build:shared && npm run build -w api && npm run build -w web",
+    "lint": "npm run lint -w api",
+    "test": "npm run build:shared && npm test -w @expensetracker/shared && npm test -w api && npm run test:ci -w web",
+    "test:e2e": "npm run build:shared && npm run test:e2e -w api",
+    "dev:api": "npm run start:dev -w api",
+    "dev:web": "npm start -w web",
+    "test:ui": "playwright test -c e2e/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

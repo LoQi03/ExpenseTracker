@@ -1,0 +1,205 @@
+# Drone CI: a GitHub Actions CI (.github/workflows/ci.yml) lépései Drone-ban, plusz a Docker image-ek
+# feltöltése a saját registrybe. Az api és a web pipeline párhuzamosan fut; a publish csak akkor,
+# ha mindhárom tesztelő pipeline zöld, és csak a main ágra érkező pushnál; utána a Portainer
+# webhookkal frissíti a stacket.
+
+kind: pipeline
+type: docker
+name: api
+
+networks:
+  - name: default
+    external:
+      name: docker-registery_registry-net
+
+# AD-2: az e2e tesztek tranzakciók miatt replica setet igényelnek.
+services:
+  - name: mongo
+    image: mongo:8.0
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+
+steps:
+  - name: install
+    image: node:24
+    commands:
+      - npm ci
+      - npm run build:shared
+
+  - name: lint-api
+    image: node:24
+    commands:
+      - npm run lint
+    depends_on:
+      - install
+
+  - name: build-api
+    image: node:24
+    commands:
+      - npm run build -w api
+    depends_on:
+      - lint-api
+
+  - name: test-api
+    image: node:24
+    commands:
+      - npm test -w @expensetracker/shared
+      - npm test -w api
+    depends_on:
+      - build-api
+
+  - name: init-mongo
+    image: mongo:8.0
+    commands:
+      - >
+        for i in $(seq 1 30); do
+        mongosh --host mongo --quiet --eval "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }" && break;
+        sleep 2;
+        done
+      - 'until mongosh --host mongo --quiet --eval "quit(db.hello().isWritablePrimary ? 0 : 1)"; do sleep 1; done'
+
+  - name: test-e2e-api
+    image: node:24
+    environment:
+      MONGODB_TEST_URI: mongodb://mongo:27017/?replicaSet=rs0
+    commands:
+      - npm run test:e2e -w api
+    depends_on:
+      - test-api
+      - init-mongo
+
+---
+kind: pipeline
+type: docker
+name: web
+
+networks:
+  - name: default
+    external:
+      name: docker-registery_registry-net
+
+steps:
+  - name: install
+    image: node:24
+    commands:
+      - npm ci
+      - npm run build:shared
+
+  - name: build-web
+    image: node:24
+    commands:
+      - npm run build -w web
+    depends_on:
+      - install
+
+  - name: test-web
+    image: node:24
+    commands:
+      - npm run test:ci -w web
+    depends_on:
+      - build-web
+
+---
+# A fő felhasználói utak böngészőben, először telefon méretben (INV-7).
+kind: pipeline
+type: docker
+name: ui
+
+networks:
+  - name: default
+    external:
+      name: docker-registery_registry-net
+
+services:
+  - name: mongo
+    image: mongo:8.0
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+
+steps:
+  - name: install
+    image: node:24
+    commands:
+      - npm ci
+      - npm run build:shared
+      - npm run build -w api
+
+  - name: init-mongo
+    image: mongo:8.0
+    commands:
+      - >
+        for i in $(seq 1 30); do
+        mongosh --host mongo --quiet --eval "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }" && break;
+        sleep 2;
+        done
+      - 'until mongosh --host mongo --quiet --eval "quit(db.hello().isWritablePrimary ? 0 : 1)"; do sleep 1; done'
+
+  - name: test-ui
+    image: node:24
+    environment:
+      CI: 'true'
+      MONGODB_TEST_URI: mongodb://mongo:27017/?replicaSet=rs0
+    commands:
+      - npx playwright install --with-deps chromium
+      - npm run test:ui
+    depends_on:
+      - install
+      - init-mongo
+
+---
+kind: pipeline
+type: docker
+name: publish
+
+depends_on:
+  - api
+  - web
+  - ui
+
+trigger:
+  branch:
+    - main
+  event:
+    - push
+
+networks:
+  - name: default
+    external:
+      name: docker-registery_registry-net
+
+# A meglévő többlépcsős Dockerfile-ok maguk fordítanak, ezért a build kontextusa a repó gyökere.
+steps:
+  - name: publish-api
+    image: plugins/docker
+    settings:
+      registry: docker-registry:5000
+      repo: docker-registry:5000/expensetracker-api
+      dockerfile: apps/api/Dockerfile
+      context: .
+      insecure: true
+      tags:
+        - latest
+        - ${DRONE_COMMIT_SHA:0:8}
+
+  - name: publish-web
+    image: plugins/docker
+    settings:
+      registry: docker-registry:5000
+      repo: docker-registry:5000/expensetracker-web
+      dockerfile: apps/web/Dockerfile
+      context: .
+      insecure: true
+      tags:
+        - latest
+        - ${DRONE_COMMIT_SHA:0:8}
+
+  # A Portainer stack webhookja újrahúzza az image-eket és újraindítja a stacket. Az URL titok:
+  # a Drone repó beállításaiban `portainer_webhook` néven kell felvenni, a repóba nem kerül.
+  - name: deploy
+    image: curlimages/curl:latest
+    environment:
+      PORTAINER_WEBHOOK:
+        from_secret: portainer_webhook
+    commands:
+      - curl -fsS -k -X POST "$${PORTAINER_WEBHOOK}"
+    depends_on:
+      - publish-api
+      - publish-web
