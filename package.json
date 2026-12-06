@@ -18,6 +18,13 @@
     "dev:web": "npm start -w web",
     "test:ui": "playwright test -c e2e/playwright.config.ts"
   },
+  "allowScripts": {
+    "argon2@0.45.2": true,
+    "esbuild@0.28.2": true,
+    "@parcel/watcher@2.6.0": true,
+    "lmdb@3.5.6": true,
+    "msgpackr-extract@3.0.7": true
+  },
   "devDependencies": {
     "@playwright/test": "1.56.1"
   }
