@@ -29,9 +29,14 @@ interface Involved {
           <h1 class="text-2xl font-bold">Kiadások</h1>
           <p class="truncate text-sm opacity-70">{{ household.name }}</p>
         </div>
-        <a routerLink="/kiadasok/uj" class="btn btn-primary hidden lg:inline-flex">
-          <app-icon name="plus" [size]="18" /> Új kiadás
-        </a>
+        <div class="flex shrink-0 gap-2">
+          <a routerLink="/kiadasok/elofizetesek" class="btn btn-ghost" aria-label="Előfizetések">
+            <app-icon name="repeat" [size]="18" /> <span class="hidden sm:inline">Előfizetések</span>
+          </a>
+          <a routerLink="/kiadasok/uj" class="btn btn-primary hidden lg:inline-flex">
+            <app-icon name="plus" [size]="18" /> Új kiadás
+          </a>
+        </div>
       </div>
 
       <app-month-picker [month]="month()" (changed)="setMonth($event)" />
@@ -67,8 +72,13 @@ interface Involved {
                 <div class="card-body flex-row items-center gap-3 p-4">
                   <div class="min-w-0 flex-1">
                     <div class="truncate font-semibold">{{ e.store || 'Kiadás' }}</div>
-                    <div class="text-sm opacity-70">
-                      {{ formatDate(e.date) }} · {{ e.items.length }} tétel
+                    <div class="flex items-center gap-1 text-sm opacity-70">
+                      @if (e.subscriptionId) {
+                        <app-icon name="repeat" [size]="14" />
+                        <span>{{ formatDate(e.date) }} · előfizetés</span>
+                      } @else {
+                        <span>{{ formatDate(e.date) }} · {{ e.items.length }} tétel</span>
+                      }
                     </div>
                     <div class="mt-2 flex flex-wrap gap-1">
                       @for (m of involved(e, household); track m.userId) {

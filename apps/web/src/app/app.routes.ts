@@ -49,6 +49,21 @@ export const routes: Routes = [
         loadComponent: () => import('./features/kiadasok/expense-form-page').then((m) => m.ExpenseFormPage),
       },
       {
+        path: 'kiadasok/elofizetesek',
+        title: 'Előfizetések – ExpenseTracker',
+        loadComponent: () => import('./features/elofizetesek/subscriptions-page').then((m) => m.SubscriptionsPage),
+      },
+      {
+        path: 'kiadasok/elofizetesek/uj',
+        title: 'Új előfizetés – ExpenseTracker',
+        loadComponent: () => import('./features/elofizetesek/subscription-form-page').then((m) => m.SubscriptionFormPage),
+      },
+      {
+        path: 'kiadasok/elofizetesek/:id',
+        title: 'Előfizetés – ExpenseTracker',
+        loadComponent: () => import('./features/elofizetesek/subscription-form-page').then((m) => m.SubscriptionFormPage),
+      },
+      {
         path: 'kiadasok/:id',
         title: 'Kiadás – ExpenseTracker',
         loadComponent: () => import('./features/kiadasok/expense-form-page').then((m) => m.ExpenseFormPage),

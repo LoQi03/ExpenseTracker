@@ -43,6 +43,10 @@ export class HouseholdExpense {
   @Prop({ type: Types.ObjectId, required: true })
   createdBy: Types.ObjectId;
 
+  /** Ha egy előfizetés rögzítette automatikusan: annak azonosítója (lásd subscriptions modul). */
+  @Prop({ type: Types.ObjectId, default: null })
+  subscriptionId: Types.ObjectId | null;
+
   @Prop({ type: Date, default: null })
   deletedAt: Date | null;
 
@@ -53,3 +57,8 @@ export class HouseholdExpense {
 export type HouseholdExpenseDocument = HydratedDocument<HouseholdExpense>;
 export const HouseholdExpenseSchema = SchemaFactory.createForClass(HouseholdExpense);
 HouseholdExpenseSchema.index({ householdId: 1, date: -1 });
+// Egy előfizetés egy fizetési napja legfeljebb egyszer kerül rögzítésre (törölt kiadásnál sem újra).
+HouseholdExpenseSchema.index(
+  { subscriptionId: 1, date: 1 },
+  { unique: true, partialFilterExpression: { subscriptionId: { $type: 'objectId' } } },
+);

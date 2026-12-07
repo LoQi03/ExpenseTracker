@@ -45,6 +45,8 @@ export interface HouseholdExpenseDto {
   note: string;
   items: ExpenseItemDto[];
   totalHuf: number;
+  /** Ha egy előfizetés rögzítette automatikusan, annak azonosítója; különben null. */
+  subscriptionId: string | null;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
