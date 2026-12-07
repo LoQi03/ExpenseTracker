@@ -17,7 +17,8 @@ import { RECEIPT_SCAN_OPTIONS, ReceiptScanService, type ReceiptScanOptions } fro
       provide: RECEIPT_SCAN_OPTIONS,
       inject: [ENV],
       useFactory: (env: Env): ReceiptScanOptions => ({
-        timeoutMs: 20_000,
+        // Egy hosszú blokk kiolvasása a DeepSeeknek 20 s-nál tovább is tarthat (Máté, 2026-12-07).
+        timeoutMs: env.DEEPSEEK_TIMEOUT_SECONDS * 1000,
         dailyPerUser: 30,
         monthlyLimit: env.DEEPSEEK_MONTHLY_SCAN_LIMIT,
       }),
