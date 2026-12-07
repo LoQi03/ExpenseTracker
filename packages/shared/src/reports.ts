@@ -64,3 +64,15 @@ export const receiptScanResultSchema = z.object({
   items: z.array(receiptScanItemSchema).max(200),
 });
 export type ReceiptScanResult = z.infer<typeof receiptScanResultSchema>;
+
+/**
+ * Háttérben futó beolvasás (`Prefer: respond-async`): a kliens rövid kérésekkel kérdezi le, így
+ * a hosszú DeepSeek válaszidőt nem vágja el sem a telefon, sem egy proxy.
+ */
+export interface ReceiptScanJobDto {
+  id: string;
+  status: 'pending' | 'done' | 'error';
+  result?: ReceiptScanResult;
+  /** Hiba esetén ugyanaz a problem+json, amit a szinkron hívás adna. */
+  error?: { title: string; status: number; detail?: string };
+}

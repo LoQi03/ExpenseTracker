@@ -1,13 +1,16 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
-import type { ReceiptScanResult } from '@expensetracker/shared';
-import type { Subscription } from 'rxjs';
+import type { ReceiptScanJobDto, ReceiptScanResult } from '@expensetracker/shared';
+import { filter, map, switchMap, take, timeout, timer, type Subscription } from 'rxjs';
 import { errorMessage } from '../../core/http/problem';
 import { Icon } from '../ui/icon';
 import { ToastService } from '../ui/toast.service';
 import { downscaleImage } from './downscale-image';
 
 const MANUAL_HINT = 'A tételeket kézzel is rögzítheted.';
+/** Lekérdezési gyakoriság és a teljes várakozás felső határa (a szerver 10 perc után maga is feladja). */
+const POLL_MS = 2000;
+const MAX_WAIT_MS = 12 * 60 * 1000;
 
 /**
  * Story 5.2: „Blokk fotó” gomb. Kamera / galéria → kicsinyítés → POST /api/v1/receipt-scans →
@@ -90,7 +93,29 @@ export class ReceiptCapture {
 
     const body = new FormData();
     body.append('image', image, image.type === 'image/jpeg' ? 'blokk.jpg' : file.name || 'blokk');
-    this.request = this.http.post<ReceiptScanResult>('/api/v1/receipt-scans', body).subscribe({
+    // Háttérben futó beolvasás: a feltöltés azonnal visszatér egy azonosítóval, utána 2 mp-enként
+    // rövid kérésekkel kérdezzük le. Így a hosszú DeepSeek válaszidőt nem vágja el sem az iOS
+    // (kb. 60 mp tétlenség után bontja a kérést), sem egy proxy.
+    const headers = new HttpHeaders({ Prefer: 'respond-async' });
+    this.request = this.http
+      .post<ReceiptScanJobDto>('/api/v1/receipt-scans', body, { headers })
+      .pipe(
+        switchMap((job) =>
+          timer(0, POLL_MS).pipe(
+            switchMap(() => this.http.get<ReceiptScanJobDto>(`/api/v1/receipt-scans/jobs/${job.id}`)),
+            filter((j) => j.status !== 'pending'),
+            take(1),
+            timeout(MAX_WAIT_MS),
+          ),
+        ),
+        map((j) => {
+          if (j.status === 'error' || !j.result) {
+            throw new HttpErrorResponse({ status: j.error?.status ?? 500, error: { type: 'about:blank', ...j.error } });
+          }
+          return j.result;
+        }),
+      )
+      .subscribe({
       next: (result) => {
         this.request = null;
         this.busy.set(false);

@@ -1,7 +1,8 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { ReceiptScanResult } from '@expensetracker/shared';
+import type { ReceiptScanJobDto, ReceiptScanResult } from '@expensetracker/shared';
 import type { Model } from 'mongoose';
+import { randomUUID } from 'node:crypto';
 import { ProblemException } from '../../common/problem.js';
 import { ENV, type Env } from '../../config/env.js';
 import { DeepSeekClient, DeepSeekError } from './deepseek.client.js';
@@ -40,6 +41,25 @@ const budapestDay = (d: Date) =>
 
 class TimeoutError extends Error {}
 
+/** Egy beolvasás meddig kérdezhető le (a leghosszabb DeepSeek várakozásnál bőven több). */
+const JOB_TTL_MS = 30 * 60 * 1000;
+
+interface Job {
+  id: string;
+  userId: string;
+  status: ReceiptScanJobDto['status'];
+  createdAt: number;
+  result?: ReceiptScanResult;
+  error?: { title: string; status: number; detail?: string };
+}
+
+const toJobDto = (job: Job): ReceiptScanJobDto => ({
+  id: job.id,
+  status: job.status,
+  ...(job.result ? { result: job.result } : {}),
+  ...(job.error ? { error: { title: job.error.title, status: job.error.status, ...(job.error.detail ? { detail: job.error.detail } : {}) } } : {}),
+});
+
 @Injectable()
 export class ReceiptScanService {
   private readonly logger = new Logger(ReceiptScanService.name);
@@ -51,8 +71,58 @@ export class ReceiptScanService {
     @InjectModel(ReceiptScanUsage.name) private readonly usage: Model<ReceiptScanUsage>,
   ) {}
 
+  /** Háttérben futó beolvasások (memóriában; egy api példány fut). */
+  private readonly jobs = new Map<string, Job>();
+
   /** AD-7: a kép csak a memóriában él, nem tárolódik; a válasz csak javaslat (INV-5). */
   async scan(userId: string, image: Buffer | undefined): Promise<ReceiptScanResult> {
+    const mimeType = await this.prepare(userId, image);
+    return this.read(image!, mimeType);
+  }
+
+  /**
+   * Ugyanaz, mint a scan, de azonnal visszatér egy azonosítóval, és a DeepSeek hívás a háttérben fut.
+   * Így a telefon / proxy tétlenségi időkorlátja (pl. iOS ~60 s) nem szakítja meg a hosszú beolvasást.
+   */
+  async start(userId: string, image: Buffer | undefined): Promise<ReceiptScanJobDto> {
+    const mimeType = await this.prepare(userId, image);
+    this.sweep();
+    const job: Job = { id: randomUUID(), userId, status: 'pending', createdAt: Date.now() };
+    this.jobs.set(job.id, job);
+    this.read(image!, mimeType).then(
+      (result) => {
+        job.status = 'done';
+        job.result = result;
+      },
+      (e: unknown) => {
+        job.status = 'error';
+        job.error =
+          e instanceof ProblemException
+            ? (e.getResponse() as Job['error'])
+            : { title: 'Váratlan hiba', status: HttpStatus.INTERNAL_SERVER_ERROR };
+      },
+    );
+    return toJobDto(job);
+  }
+
+  /** Csak a saját beolvasás kérdezhető le; idegen vagy lejárt azonosító: 404. */
+  getJob(userId: string, id: string): ReceiptScanJobDto {
+    this.sweep();
+    const job = this.jobs.get(id);
+    if (!job || job.userId !== userId) {
+      throw new ProblemException(HttpStatus.NOT_FOUND, 'A beolvasás nem található');
+    }
+    return toJobDto(job);
+  }
+
+  /** A kész vagy elakadt feladatok JOB_TTL_MS után törlődnek. */
+  private sweep(): void {
+    const limit = Date.now() - JOB_TTL_MS;
+    for (const [id, job] of this.jobs) if (job.createdAt < limit) this.jobs.delete(id);
+  }
+
+  /** Ellenőrzés és keret-foglalás; a kép típusát adja vissza. */
+  private async prepare(userId: string, image: Buffer | undefined): Promise<string> {
     if (!this.env.DEEPSEEK_API_KEY) {
       throw new ProblemException(HttpStatus.SERVICE_UNAVAILABLE, 'A blokk beolvasás nincs beállítva');
     }
@@ -68,7 +138,11 @@ export class ReceiptScanService {
     }
 
     await this.reserve(userId);
+    return mimeType;
+  }
 
+  /** A DeepSeek hívás időkorláttal, és a válasz értelmezése. */
+  private async read(image: Buffer, mimeType: string): Promise<ReceiptScanResult> {
     const controller = new AbortController();
     let timer: NodeJS.Timeout | undefined;
     const timeout = new Promise<never>((_, reject) => {

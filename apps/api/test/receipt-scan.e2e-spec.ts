@@ -211,6 +211,47 @@ describe('Blokk beolvasás (e2e)', () => {
     expect(monthly.headers['content-type']).toMatch(/application\/problem\+json/);
   });
 
+  it('runs in the background with Prefer: respond-async and only the owner can poll it', async () => {
+    // Az előző teszt kimerítette a kereteket.
+    await connection.collection('receiptScanUsage').deleteMany({});
+    let release: (v: string) => void = () => undefined;
+    fake.reply = () => new Promise<string>((resolve) => (release = resolve));
+    const http = () => request(app.getHttpServer());
+    const started = await http()
+      .post('/api/v1/receipt-scans')
+      .set('Authorization', `Bearer ${tokens.anna}`)
+      .set('Prefer', 'respond-async')
+      .attach('image', jpg.buf, { filename: jpg.name, contentType: jpg.type })
+      .expect(202);
+    seen.push(started.text);
+    expect(started.body).toEqual({ id: expect.any(String), status: 'pending' });
+    const poll = (token: string) => http().get(`/api/v1/receipt-scans/jobs/${started.body.id}`).set('Authorization', `Bearer ${token}`);
+
+    expect((await poll(tokens.anna).expect(200)).body.status).toBe('pending');
+    await poll(tokens.dora).expect(404);
+
+    release(goodReply);
+    await new Promise((r) => setTimeout(r, 50));
+    const done = await poll(tokens.anna).expect(200);
+    seen.push(done.text);
+    expect(done.body.status).toBe('done');
+    expect(done.body.result.items).toHaveLength(2);
+
+    // A háttérben fellépő hiba is lekérdezhető (pl. értelmezhetetlen válasz → 502 címmel).
+    fake.reply = async () => 'nem json';
+    const bad = await http()
+      .post('/api/v1/receipt-scans')
+      .set('Authorization', `Bearer ${tokens.anna}`)
+      .set('Prefer', 'respond-async')
+      .attach('image', jpg.buf, { filename: jpg.name, contentType: jpg.type })
+      .expect(202);
+    await new Promise((r) => setTimeout(r, 50));
+    const failed = await poll(tokens.anna).expect(200);
+    const failedJob = await http().get(`/api/v1/receipt-scans/jobs/${bad.body.id}`).set('Authorization', `Bearer ${tokens.anna}`).expect(200);
+    expect(failed.body.status).toBe('done');
+    expect(failedJob.body).toMatchObject({ status: 'error', error: { status: 502, title: 'Nem sikerült kiolvasni a blokkot' } });
+  });
+
   it('never returns the API key (INV-6)', () => {
     expect(seen.length).toBeGreaterThan(10);
     for (const text of seen) expect(text).not.toContain(SECRET_KEY);
