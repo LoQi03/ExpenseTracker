@@ -16,18 +16,22 @@ export interface ReceiptImage {
 }
 
 export const RECEIPT_PROMPT = `Magyar bolti blokk (nyugta) fényképét kapod. Olvasd ki, és CSAK egy JSON objektumot adj vissza, magyarázat és markdown nélkül, pontosan ebben a formában:
-{"store": "bolt neve", "date": "YYYY-MM-DD", "totalHuf": 12345, "items": [{"name": "tétel neve", "quantity": 1, "totalHuf": 499}]}
+{"store": "bolt neve", "date": "YYYY-MM-DD", "totalHuf": 12345, "items": [{"name": "tétel neve", "quantity": 1, "totalHuf": 499, "discountHuf": 100}], "discounts": [{"name": "kedvezmény neve", "amountHuf": 300}]}
 Szabályok:
 - Minden összeg egész forint (HUF), szám típusú, ezres elválasztó nélkül.
-- items[].totalHuf a sor végösszege (mennyiség × egységár), nem az egységár.
+- items[].totalHuf a sor EREDETI végösszege (mennyiség × egységár) a kedvezmény levonása ELŐTT, nem az egységár.
 - quantity a darabszám vagy a súly (pl. 0.642 kg esetén 0.642); ha nem látszik, 1.
-- Kedvezmény / akció külön negatív sorként: ha egyértelmű, melyik tételhez tartozik, vond le annak a totalHuf-jából; ha nem, hagyd ki. Negatív totalHuf ne legyen.
+- KEDVEZMÉNYEK – figyelj rájuk alaposan! Ilyen sorok például: "KEDVEZMÉNY", "KEDV.", "AKCIÓ", "AKCIÓS ÁR", "ENGEDMÉNY", "KUPON", "Lidl Plus", "Tesco Clubcard", "SPAR plus", "MATRICA", "-20%", "2+1", vagy bármilyen negatív (mínuszos) összeg.
+  - Ha a kedvezmény egy tételhez tartozik (jellemzően közvetlenül alatta áll, vagy megnevezi a terméket), NE vond le te magad: írd a tétel "discountHuf" mezőjébe pozitív számként (pl. -150 → 150). Ha egy tételhez több kedvezmény tartozik, add össze őket.
+  - Ha a kedvezmény az egész vásárlásra vonatkozik (pl. kupon a végén, "összes kedvezmény" helyett egyedi blokkszintű engedmény), tedd a "discounts" listába pozitív amountHuf-fal.
+  - Ha a blokk alján csak egy "Megtakarítás" / "Összes kedvezmény" összesítő sor van, és a kedvezmények már a tételek alatt is szerepelnek, azt NE vedd fel még egyszer.
+  - A kedvezmény soha nem külön tétel, és tételnek nincs negatív összege.
 - Ne vedd fel tételnek: részösszeg, ÁFA összesítő, fizetési mód, visszajáró, betétdíj-visszaváltás összesítője.
 - A tételnevet a blokk szerint írd, a rövidítéseket csak óvatosan bontsd ki (pl. "TEJ 2,8% 1L"), ne találgass.
 - date: a vásárlás dátuma YYYY-MM-DD formában, ha nem olvasható: null.
-- totalHuf: a blokk végösszege ("ÖSSZESEN" / "FIZETENDŐ"), ha nem olvasható: null.
+- totalHuf: a blokk végösszege ("ÖSSZESEN" / "FIZETENDŐ"), a kedvezmények UTÁN, ha nem olvasható: null.
 - store: a bolt / üzlet neve, ha nem olvasható: "".
-- Ha a kép nem blokk, adj vissza: {"store": "", "date": null, "totalHuf": null, "items": []}`;
+- Ha a kép nem blokk, adj vissza: {"store": "", "date": null, "totalHuf": null, "items": [], "discounts": []}`;
 
 /**
  * AD-7: OpenAI-kompatibilis Chat Completions hívás a DeepSeek felé (globális fetch).
@@ -52,7 +56,7 @@ export class DeepSeekClient {
         body: JSON.stringify({
           model: this.env.DEEPSEEK_MODEL,
           temperature: 0,
-          max_tokens: 4000,
+          max_tokens: 8000,
           stream: false,
           messages: [
             { role: 'system', content: RECEIPT_PROMPT },

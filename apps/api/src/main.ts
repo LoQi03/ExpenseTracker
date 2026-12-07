@@ -14,5 +14,9 @@ async function bootstrap() {
   if (env.CORS_ORIGIN) app.enableCors({ origin: env.CORS_ORIGIN, credentials: true });
   app.enableShutdownHooks();
   await app.listen(env.PORT);
+  // A Node alapból 300 s után bontja a kérést; a blokk beolvasás (DEEPSEEK_TIMEOUT_SECONDS) ennél tovább tarthat.
+  const server = app.getHttpServer() as import('node:http').Server;
+  server.requestTimeout = 660_000;
+  server.setTimeout(660_000);
 }
 await bootstrap();

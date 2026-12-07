@@ -408,6 +408,9 @@ export class ExpenseFormPage implements OnInit {
         ? `A tételek összege (${fmt.format(sum)} Ft) eltér a blokk végösszegétől (${fmt.format(result.totalHuf)} Ft). Ellenőrizd a tételeket!`
         : null,
     );
+    // A kedvezmények már le vannak vonva a tételárakból; jelezzük, mennyi volt.
+    const discount = result.items.reduce((s, item) => s + (item.discountHuf ?? 0), 0);
+    if (discount > 0) this.toast.show(`A blokk kedvezményei (${fmt.format(discount)} Ft) levonva a tételekből.`, 'info');
   }
 
   protected async save(): Promise<void> {

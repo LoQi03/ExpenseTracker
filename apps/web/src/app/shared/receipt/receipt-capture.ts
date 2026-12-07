@@ -29,7 +29,7 @@ const MANUAL_HINT = 'A tételeket kézzel is rögzítheted.';
             <span class="loading loading-spinner loading-md"></span>
             <span class="flex flex-col">
               <span>Blokk olvasása…</span>
-              <span class="text-xs opacity-70">Hosszabb blokknál ez 1–2 percig is tarthat.</span>
+              <span class="text-xs opacity-70">Hosszabb blokknál ez több percig is tarthat, ne zárd be az appot.</span>
             </span>
           </span>
           <button type="button" class="btn btn-ghost btn-sm" (click)="cancel()">Mégse</button>

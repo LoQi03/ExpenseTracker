@@ -46,7 +46,10 @@ export interface MonthlyReportDto {
 export const receiptScanItemSchema = z.object({
   name: z.string().trim().min(1).max(120),
   quantity: z.number().positive().max(100_000).catch(1),
+  /** A tétel ára a kedvezmények levonása után. */
   totalHuf: z.number().int().min(0).max(100_000_000),
+  /** A tételre jutó kedvezmény (már levonva a totalHuf-ból); 0, ha nincs. */
+  discountHuf: z.number().int().min(0).max(100_000_000).catch(0).default(0),
 });
 
 /** AD-7: a DeepSeek válaszát ez validálja; csak javaslat, a felhasználó hagyja jóvá. */

@@ -132,8 +132,8 @@ describe('Blokk beolvasás (e2e)', () => {
       date: '2026-12-05',
       totalHuf: 1798,
       items: [
-        { name: 'TEJ 2,8% 1L', quantity: 2, totalHuf: 798 },
-        { name: 'Kenyér', quantity: 1, totalHuf: 1000 },
+        { name: 'TEJ 2,8% 1L', quantity: 2, totalHuf: 798, discountHuf: 0 },
+        { name: 'Kenyér', quantity: 1, totalHuf: 1000, discountHuf: 0 },
       ],
     });
     expect(fake.calls).toHaveLength(1);

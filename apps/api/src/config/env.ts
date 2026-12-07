@@ -20,8 +20,9 @@ const envSchema = z.object({
   DEEPSEEK_BASE_URL: z.string().default('https://api.deepseek.com'),
   DEEPSEEK_MODEL: z.string().default('deepseek-flash'),
   DEEPSEEK_MONTHLY_SCAN_LIMIT: z.coerce.number().int().positive().default(1000),
-  // Ennyi ideig várunk a DeepSeek válaszára (az nginx proxy_read_timeout ennél nagyobb: 180 s).
-  DEEPSEEK_TIMEOUT_SECONDS: z.coerce.number().int().min(5).max(170).default(120),
+  // Ennyi ideig várunk a DeepSeek válaszára. Az nginx (600 s) és a Node szerver (660 s) időkorlátja
+  // ennél nagyobb, ezért legfeljebb 540 s adható meg.
+  DEEPSEEK_TIMEOUT_SECONDS: z.coerce.number().int().min(5).max(540).default(300),
 });
 
 export type Env = z.infer<typeof envSchema>;
