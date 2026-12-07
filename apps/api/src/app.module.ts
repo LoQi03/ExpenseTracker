@@ -12,6 +12,7 @@ import { InvitesModule } from './modules/invites/invites.module.js';
 import { PersonalTransactionsModule } from './modules/personal-transactions/personal-transactions.module.js';
 import { ReceiptScanModule } from './modules/receipt-scan/receipt-scan.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
 @Module({
@@ -29,6 +30,7 @@ import { UsersModule } from './modules/users/users.module.js';
     PersonalTransactionsModule,
     ReceiptScanModule,
     ReportsModule,
+    SubscriptionsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: ProblemFilter }],

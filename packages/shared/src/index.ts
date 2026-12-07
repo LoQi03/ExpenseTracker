@@ -5,3 +5,4 @@ export * from './money.js';
 export * from './households.js';
 export * from './expenses.js';
 export * from './reports.js';
+export * from './subscriptions.js';
