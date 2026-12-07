@@ -7,7 +7,8 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    # Az ubuntu-latest már 26.04, amit a Playwright 1.56 chromiuma nem támogat.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
 

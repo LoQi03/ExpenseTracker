@@ -11,7 +11,11 @@ test('regisztrál, beállítja a jövedelmét, kilép és újra belép', async (
   await page.getByLabel('Név').fill('Nagy Máté');
   await page.getByLabel('E-mail').fill(email);
   await page.getByRole('textbox', { name: 'Jelszó' }).fill('Jelszo123');
+  // A regisztráció válaszát külön várjuk: lassú CI gépen az argon2 hash-elés másodpercekig tarthat,
+  // és ha a szerver hibát ad, az itt látszik, nem csak egy elmaradt átirányítás.
+  const registered = page.waitForResponse((r) => r.url().endsWith('/api/v1/auth/register'), { timeout: 30_000 });
   await page.getByRole('button', { name: 'Fiók létrehozása' }).click();
+  expect((await registered).ok()).toBe(true);
   await expect(page).toHaveURL(/\/kiadasok/);
 
   // INV-7: nincs vízszintes görgetés.

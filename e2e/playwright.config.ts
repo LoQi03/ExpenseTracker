@@ -18,6 +18,9 @@ export default defineConfig({
   retries: 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   timeout: 60_000,
+  // A CI gépen (Drone) az api, web és ui pipeline párhuzamosan fut, és a regisztráció / belépés
+  // argon2id hash-elése ott több másodperc is lehet: az alap 5 s-os várakozás kevés volt.
+  expect: { timeout: process.env.CI ? 20_000 : 5_000 },
   use: {
     baseURL: 'http://localhost:4300',
     locale: 'hu-HU',
@@ -41,6 +44,9 @@ export default defineConfig({
       },
       reuseExistingServer: false,
       timeout: 60_000,
+  // A CI gépen (Drone) az api, web és ui pipeline párhuzamosan fut, és a regisztráció / belépés
+  // argon2id hash-elése ott több másodperc is lehet: az alap 5 s-os várakozás kevés volt.
+  expect: { timeout: process.env.CI ? 20_000 : 5_000 },
     },
     {
       command: 'npx ng serve --port 4300 --proxy-config ../../e2e/proxy.conf.json',
